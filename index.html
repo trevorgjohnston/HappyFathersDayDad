@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Father's Day, Arch · 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── PALETTE FROM ARCH'S OCEAN PAINTINGS ── */
+    :root {
+      --sky:       #C8D8E5;   /* hazy Hilton Head sky         */
+      --horizon:   #7AAFC5;   /* sky at the waterline          */
+      --deep:      #1A5668;   /* deep ocean shadow             */
+      --mid:       #2A7A8E;   /* mid ocean teal                */
+      --teal:      #3D96A8;   /* open water                    */
+      --foam:      #68BDB5;   /* seafoam edge                  */
+      --light:     #9CCCC5;   /* shallow water shimmer         */
+      --wet-sand:  #B8A060;   /* wet sand at the shore         */
+      --sand:      #CEBA88;   /* warm dry sand                 */
+      --beach:     #DDD0A8;   /* beach above the tide line     */
+      --linen:     #EDE5CC;   /* sun-bleached canvas           */
+      --cloud:     #F2EDE2;   /* cloud white                   */
+      --ink:       #162830;   /* darkest deep ocean            */
+      --text:      #243038;   /* reading text                  */
+      --muted:     #5A7880;   /* secondary / caption text      */
+      --gold:      #C8A84A;   /* gilded frame accent           */
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--cloud);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ════════════════════════════════
+       MUSIC PLAYER — floats top-right
+    ════════════════════════════════ */
+    .player {
+      position: fixed; top: 1.25rem; right: 1.25rem; z-index: 999;
+      width: 270px;
+      background: var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 28px rgba(0,0,0,0.4);
+      transition: all 0.3s ease;
+    }
+    .player.mini { width: 52px; height: 52px; border-radius: 50%; }
+    .player-bar {
+      height: 3px;
+      background: linear-gradient(90deg, var(--foam), var(--teal), var(--mid));
+    }
+    .player-body { padding: 0.75rem 1rem 0.85rem; }
+    .player-row { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.6rem; }
+    .player-art {
+      width: 44px; height: 44px; border-radius: 4px;
+      object-fit: cover; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      transition: transform 4s linear;
+    }
+    .player-art.spinning { animation: slowspin 8s linear infinite; }
+    .player-meta { flex: 1; min-width: 0; }
+    .player-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.82rem; font-weight: 700;
+      color: var(--cloud);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .player-sub { font-size: 0.62rem; color: var(--foam); margin-top: 1px; letter-spacing: 1px; }
+    .player-controls { display: flex; align-items: center; gap: 0.5rem; }
+    .play-btn {
+      width: 36px; height: 36px; flex-shrink: 0;
+      border-radius: 50%; border: none;
+      background: var(--teal); color: white;
+      font-size: 0.9rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .play-btn:hover { background: var(--foam); transform: scale(1.08); }
+    .track { flex: 1; }
+    .track-bar {
+      height: 2px; background: rgba(255,255,255,0.12);
+      border-radius: 10px; cursor: pointer; overflow: hidden;
+    }
+    .track-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--foam), var(--teal));
+      transition: width 0.3s;
+    }
+    .track-time {
+      font-size: 0.55rem; color: rgba(255,255,255,0.3);
+      margin-top: 3px; letter-spacing: 1px;
+    }
+    .player-collapse {
+      position: absolute; top: 6px; right: 7px;
+      background: none; border: none;
+      color: rgba(255,255,255,0.35); font-size: 0.75rem;
+      cursor: pointer; padding: 2px 4px;
+      transition: color 0.2s;
+    }
+    .player-collapse:hover { color: rgba(255,255,255,0.7); }
+    .player.mini .player-bar,
+    .player.mini .player-body,
+    .player.mini .player-collapse { display: none; }
+    .player-expand {
+      display: none; position: absolute; inset: 0;
+      align-items: center; justify-content: center;
+      font-size: 1.3rem; cursor: pointer; color: var(--foam);
+    }
+    .player.mini .player-expand { display: flex; }
+    audio { display: none; }
+
+    /* ════════════════════════════════
+       HERO — Arch's ocean, looking out
+    ════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(
+        to bottom,
+        #D5E4EE 0%,        /* pale morning sky */
+        #B8CDD8 18%,       /* mid sky         */
+        #7AAFC5 36%,       /* horizon blue    */
+        #2D8499 52%,       /* deep water      */
+        #1E6070 65%,       /* darker ocean    */
+        #2D8499 72%,       /* water reflection */
+        #A89060 82%,       /* wet sand        */
+        #CEBA88 90%,       /* dry sand        */
+        #DDD0A8 100%       /* upper beach     */
+      );
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 2rem;
+      position: relative; overflow: hidden;
+    }
+
+    /* canvas grain texture */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; opacity: 0.6;
+    }
+
+    /* gentle wave shimmer line at the horizon */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: translateY(-30px);
+    }
+
+    .hero-eyebrow {
+      font-size: 0.7rem; letter-spacing: 6px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 1.25rem;
+      font-weight: 400;
+      animation: rise 1s ease both;
+      position: relative; z-index: 1;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 8vw, 6.5rem);
+      font-weight: 400; font-style: italic;
+      color: rgba(255,255,255,0.92);
+      line-height: 1.1;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.2);
+      animation: rise 1s ease 0.15s both;
+      position: relative; z-index: 1;
+    }
+
+    .hero-name {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(5rem, 15vw, 11rem);
+      color: white;
+      display: block; line-height: 0.9;
+      text-shadow: 0 4px 32px rgba(0,0,0,0.25);
+      animation: rise 1s ease 0.3s both;
+      position: relative; z-index: 1;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      font-style: italic; font-weight: 300;
+      color: rgba(255,255,255,0.75);
+      margin-top: 1.75rem;
+      max-width: 460px; line-height: 1.8;
+      animation: rise 1s ease 0.5s both;
+      position: relative; z-index: 1;
+    }
+
+    .wave-hint {
+      position: absolute; bottom: 1.5rem;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.65rem; letter-spacing: 4px;
+      text-transform: uppercase;
+      animation: bob 3s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    /* ════════════════════════════════
+       SECTION FOUNDATIONS
+    ════════════════════════════════ */
+    .section {
+      padding: 5.5rem 1.5rem;
+      position: relative;
+    }
+
+    .inner { max-width: 860px; margin: 0 auto; }
+    .inner-wide { max-width: 1100px; margin: 0 auto; }
+
+    .eyebrow {
+      font-size: 0.65rem; letter-spacing: 5px;
+      text-transform: uppercase;
+      display: block; margin-bottom: 0.75rem;
+    }
+    .rule {
+      width: 48px; height: 1px;
+      margin: 1.25rem auto;
+    }
+
+    .section-h {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700; line-height: 1.15;
+    }
+    .section-h em { font-style: italic; }
+    .section-intro {
+      font-size: 1.1rem; font-style: italic;
+      line-height: 1.85; font-weight: 300;
+      max-width: 600px; margin: 0 auto;
+    }
+
+    /* ════════════════════════════════
+       PROMISE SECTION — deep ocean
+    ════════════════════════════════ */
+    .promise-section {
+      background: linear-gradient(160deg, var(--ink) 0%, var(--deep) 50%, #1F4A58 100%);
+      text-align: center;
+    }
+    .promise-section .eyebrow { color: var(--foam); }
+    .promise-section .section-h { color: var(--cloud); }
+    .promise-section .rule { background: var(--foam); }
+
+    .promise-body {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-style: italic; font-weight: 400;
+      color: rgba(242,237,226,0.82);
+      line-height: 1.95;
+      max-width: 680px; margin: 0 auto;
+      border-left: 2px solid var(--foam);
+      padding-left: 2rem; text-align: left;
+    }
+    .promise-body strong {
+      color: var(--foam); font-style: normal; font-weight: 700;
+    }
+    .promise-body em { color: rgba(255,255,255,0.9); }
+    .promise-attr {
+      margin-top: 1.5rem;
+      font-size: 0.75rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--foam);
+      opacity: 0.5; text-align: right;
+      padding-right: 0.5rem;
+    }
+
+    /* ════════════════════════════════
+       QUALITIES — sand palette
+    ════════════════════════════════ */
+    .qualities-section {
+      background: linear-gradient(180deg, var(--beach) 0%, var(--linen) 100%);
+      text-align: center;
+    }
+    .qualities-section .eyebrow { color: var(--mid); }
+    .qualities-section .section-h { color: var(--ink); }
+    .qualities-section .rule { background: var(--teal); }
+    .qualities-section .section-intro { color: var(--muted); }
+
+    .swatches {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      justify-content: center; max-width: 720px; margin: 0 auto;
+    }
+    .swatch {
+      padding: 0.5rem 1.2rem; border-radius: 3px;
+      font-size: 0.9rem; font-weight: 700; letter-spacing: 0.5px;
+      cursor: default;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .swatch:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+    .sw-deep     { background: var(--deep);    color: var(--cloud); }
+    .sw-mid      { background: var(--mid);     color: var(--cloud); }
+    .sw-teal     { background: var(--teal);    color: var(--cloud); }
+    .sw-foam     { background: var(--foam);    color: var(--ink);   }
+    .sw-light    { background: var(--light);   color: var(--ink);   }
+    .sw-wet-sand { background: var(--wet-sand);color: var(--cloud); }
+    .sw-sand     { background: var(--sand);    color: var(--ink);   }
+    .sw-gold     { background: var(--gold);    color: var(--cloud); }
+
+    /* ════════════════════════════════
+       TRIBUTES — linen / canvas
+    ════════════════════════════════ */
+    .tributes-section {
+      background: var(--cloud);
+      text-align: center;
+    }
+    .tributes-section .eyebrow { color: var(--mid); }
+    .tributes-section .section-h { color: var(--ink); }
+    .tributes-section .rule { background: var(--teal); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.75rem;
+      max-width: 1060px; margin: 0 auto;
+      text-align: left;
+    }
+
+    .card {
+      background: var(--linen);
+      border-radius: 3px;
+      padding: 1.75rem;
+      box-shadow: 0 2px 12px rgba(26,40,48,0.07), 0 1px 3px rgba(26,40,48,0.05);
+      border-top: 3px solid var(--teal);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+    .card:nth-child(2) { border-top-color: var(--mid); }
+    .card:nth-child(3) { border-top-color: var(--foam); }
+    .card:nth-child(4) { border-top-color: var(--wet-sand); }
+    .card:nth-child(5) { border-top-color: var(--deep); }
+    .card:nth-child(6) { border-top-color: var(--horizon); }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 28px rgba(26,40,48,0.12);
+    }
+    .card-who {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem; font-weight: 700;
+      color: var(--ink); margin-bottom: 0.1rem;
+    }
+    .card-role {
+      font-size: 0.6rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 1.1rem;
+    }
+    .card-list { list-style: none; margin-bottom: 1.1rem; }
+    .card-list li {
+      padding: 0.4rem 0 0.4rem 1.1rem;
+      position: relative;
+      font-size: 0.97rem; line-height: 1.6;
+      color: var(--text);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .card-list li:last-child { border: none; }
+    .card-list li::before {
+      content: '—';
+      position: absolute; left: 0;
+      color: var(--teal); font-size: 0.8rem; line-height: 1.8;
+    }
+    .card-memory {
+      border-left: 2px solid var(--teal);
+      padding: 0.7rem 0.9rem;
+      background: rgba(61,150,168,0.06);
+    }
+    .card:nth-child(2) .card-memory { border-left-color: var(--mid); background: rgba(42,122,142,0.06); }
+    .card:nth-child(3) .card-memory { border-left-color: var(--foam); background: rgba(104,189,181,0.06); }
+    .card:nth-child(4) .card-memory { border-left-color: var(--wet-sand); background: rgba(184,160,96,0.08); }
+    .card:nth-child(5) .card-memory { border-left-color: var(--deep); background: rgba(26,86,104,0.06); }
+    .card:nth-child(6) .card-memory { border-left-color: var(--horizon); background: rgba(122,175,197,0.07); }
+
+    .memory-label {
+      font-size: 0.58rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--teal);
+      margin-bottom: 0.35rem; font-weight: 700;
+    }
+    .card:nth-child(2) .memory-label { color: var(--mid); }
+    .card:nth-child(3) .memory-label { color: var(--foam); }
+    .card:nth-child(4) .memory-label { color: var(--wet-sand); }
+    .card:nth-child(5) .memory-label { color: var(--deep); }
+    .card-memory p {
+      font-size: 0.92rem; font-style: italic;
+      color: var(--muted); line-height: 1.7;
+    }
+
+    /* ════════════════════════════════
+       PAINTINGS GALLERY — mid ocean
+    ════════════════════════════════ */
+    .paintings-section {
+      background: linear-gradient(160deg, var(--mid) 0%, var(--deep) 60%, var(--ink) 100%);
+      text-align: center;
+    }
+    .paintings-section .eyebrow { color: var(--foam); }
+    .paintings-section .section-h { color: var(--cloud); }
+    .paintings-section .rule { background: var(--foam); }
+    .paintings-section .section-intro { color: rgba(242,237,226,0.6); }
+
+    .paintings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 2.5rem;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .painting {
+      cursor: pointer;
+      transition: transform 0.35s;
+    }
+    .painting:nth-child(odd)  { transform: rotate(-0.8deg); }
+    .painting:nth-child(even) { transform: rotate(0.6deg); }
+    .painting:hover { transform: scale(1.04) rotate(0deg) !important; z-index: 5; }
+
+    .frame {
+      background: linear-gradient(135deg, #8B6A14 0%, #C49A2A 30%, #A07820 60%, #C4A030 80%, #8B6A14 100%);
+      padding: 10px;
+      box-shadow:
+        0 4px 10px rgba(0,0,0,0.35),
+        0 14px 35px rgba(0,0,0,0.25),
+        inset 0 0 0 1px rgba(255,255,255,0.12),
+        inset 0 0 0 4px rgba(0,0,0,0.12);
+    }
+    .frame-inner {
+      background: #100C06; padding: 2px;
+    }
+    .frame img {
+      width: 100%; aspect-ratio: 4/3;
+      object-fit: cover; display: block;
+    }
+    .painting-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 0.82rem;
+      color: rgba(242,237,226,0.5);
+      text-align: center; margin-top: 0.7rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* ════════════════════════════════
+       PHOTO GALLERY — beach / sand
+    ════════════════════════════════ */
+    .gallery-section {
+      background: linear-gradient(180deg, var(--beach) 0%, var(--linen) 100%);
+      text-align: center;
+    }
+    .gallery-section .eyebrow { color: var(--mid); }
+    .gallery-section .section-h { color: var(--ink); }
+    .gallery-section .rule { background: var(--mid); }
+
+    .mosaic {
+      columns: 4 200px; gap: 1rem;
+      max-width: 1180px; margin: 0 auto;
+    }
+    .photo {
+      break-inside: avoid; margin-bottom: 1rem;
+      position: relative; cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .photo:hover { transform: scale(1.02); z-index: 2; }
+    .photo-frame {
+      padding: 4px;
+      background: linear-gradient(135deg, var(--gold), #DAB84A, var(--gold));
+      box-shadow: 2px 3px 14px rgba(0,0,0,0.2);
+    }
+    .photo-frame img {
+      width: 100%; height: auto;
+      display: block; object-fit: cover;
+    }
+    .photo-overlay {
+      position: absolute; inset: 4px;
+      background: rgba(22,40,48,0.45);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .photo:hover .photo-overlay { opacity: 1; }
+    .photo-overlay span {
+      font-style: italic; color: rgba(255,255,255,0.8);
+      font-size: 0.8rem; letter-spacing: 2px;
+    }
+
+    /* ════════════════════════════════
+       LIGHTBOX
+    ════════════════════════════════ */
+    .lb {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(10,18,22,0.95);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .lb.open { opacity: 1; pointer-events: all; }
+    .lb-frame {
+      padding: 8px;
+      background: linear-gradient(135deg, #8B6A14, #C49A2A, #8B6A14);
+      box-shadow: 0 20px 70px rgba(0,0,0,0.7);
+    }
+    .lb-frame img {
+      max-width: 86vw; max-height: 82vh;
+      display: block; object-fit: contain;
+    }
+    .lb-close {
+      position: fixed; top: 1.2rem; right: 1.2rem;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: white; font-size: 1.3rem; width: 44px; height: 44px;
+      border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .lb-close:hover { background: rgba(255,255,255,0.18); }
+    .lb-nav {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      color: white; font-size: 2rem; width: 52px; height: 52px;
+      border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .lb-nav:hover { background: rgba(255,255,255,0.15); }
+    #lb-prev { left: 1rem; }
+    #lb-next { right: 1rem; }
+
+    /* ════════════════════════════════
+       FOOTER — deep ocean
+    ════════════════════════════════ */
+    footer {
+      background: linear-gradient(160deg, var(--ink) 0%, var(--deep) 100%);
+      text-align: center; padding: 5rem 1.5rem 3.5rem;
+      position: relative; overflow: hidden;
+    }
+    /* subtle wave shapes */
+    footer::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--foam), var(--teal), var(--mid), var(--foam));
+    }
+    .footer-h {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 400; font-style: italic;
+      color: var(--cloud); margin-bottom: 1rem;
+    }
+    .footer-body {
+      font-size: 1rem; font-style: italic; font-weight: 300;
+      color: rgba(242,237,226,0.55);
+      max-width: 480px; margin: 0 auto 2.5rem;
+      line-height: 1.9;
+    }
+    .footer-sig {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.5rem; color: var(--foam);
+      margin-bottom: 0.5rem; opacity: 0.8;
+    }
+    .footer-year {
+      font-size: 0.6rem; letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.18);
+    }
+
+    /* ════════════════════════════════
+       ANIMATIONS
+    ════════════════════════════════ */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(6px); }
+    }
+    @keyframes slowspin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .player { width: 230px; }
+      .mosaic { columns: 2 130px; }
+      .cards  { grid-template-columns: 1fr; }
+      .paintings-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     MUSIC PLAYER
+══════════════════════════════════ -->
+<div class="player" id="player">
+  <button class="player-collapse" onclick="collapsePlayer()" title="Minimize">✕</button>
+  <div class="player-expand" onclick="expandPlayer()">🎵</div>
+  <div class="player-bar"></div>
+  <div class="player-body">
+    <div class="player-row">
+      <img class="player-art" id="playerArt"
+        src="https://cdn2.suno.ai/image_large_bef492af-f860-4b71-8d73-b58409e80b9a.jpeg"
+        alt="Promise Keeper" />
+      <div class="player-meta">
+        <div class="player-title">Promise Keeper</div>
+        <div class="player-sub">A song for Arch · 2026</div>
+      </div>
+    </div>
+    <div class="player-controls">
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <div class="track">
+        <div class="track-bar" onclick="seekAudio(event)">
+          <div class="track-fill" id="trackFill"></div>
+        </div>
+        <div class="track-time" id="trackTime">0:00 / 0:00</div>
+      </div>
+    </div>
+  </div>
+  <audio id="audio"
+    src="https://cdn1.suno.ai/bef492af-f860-4b71-8d73-b58409e80b9a.mp3"
+    preload="none"></audio>
+</div>
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<section class="hero">
+  <p class="hero-eyebrow">Father's Day · 2026</p>
+  <h1 class="hero-title">
+    Happy Father's Day,
+    <span class="hero-name">Arch</span>
+  </h1>
+  <p class="hero-sub">
+    From the people who love you most — written with the same care
+    you've painted into everything you've ever touched.
+  </p>
+  <p class="wave-hint">scroll</p>
+</section>
+
+<!-- ══════════════════════════════════
+     PROMISE KEEPER
+══════════════════════════════════ -->
+<section class="section promise-section">
+  <div class="inner">
+    <div class="reveal" style="text-align:center; margin-bottom:2.5rem;">
+      <span class="eyebrow">His Legacy</span>
+      <h2 class="section-h" style="color:var(--cloud);">The <em>Promise Keeper</em></h2>
+      <hr class="rule">
+    </div>
+    <div class="reveal">
+      <p class="promise-body">
+        A man who kept every promise — to his <strong>wife</strong>, his <strong>children</strong>,
+        his <strong>God</strong>, his <strong>church</strong>, and his <strong>brothers</strong>.
+        In 1995, he came home from a Promise Keeper's rally in Tampa
+        with <em>the presence of God lingering on him.</em>
+        A son saw it and knew — <em>I want what he has.</em>
+        That moment lit a flame that still burns.
+        He is an amazing example of strength, faithfulness, wisdom, fun, and love.
+      </p>
+      <p class="promise-attr">— as told by Trevor</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     QUALITIES
+══════════════════════════════════ -->
+<section class="section qualities-section">
+  <div class="inner">
+    <div class="reveal" style="text-align:center; margin-bottom:2.5rem;">
+      <span class="eyebrow" style="color:var(--mid);">Who He Is</span>
+      <h2 class="section-h">The Colors of <em>a Life Well Lived</em></h2>
+      <hr class="rule" style="background:var(--teal);">
+      <p class="section-intro" style="color:var(--muted); margin-top:1rem;">
+        If you mixed Arch onto a palette, this is what you'd get.
+      </p>
+    </div>
+    <div class="swatches reveal">
+      <div class="swatch sw-deep">Promise Keeper</div>
+      <div class="swatch sw-mid">Faithful</div>
+      <div class="swatch sw-teal">Artistic Soul</div>
+      <div class="swatch sw-foam">Gentle Teacher</div>
+      <div class="swatch sw-light">Great Listener</div>
+      <div class="swatch sw-wet-sand">Strength</div>
+      <div class="swatch sw-sand">Wisdom</div>
+      <div class="swatch sw-deep">Beautifier of Things</div>
+      <div class="swatch sw-mid">Playful</div>
+      <div class="swatch sw-teal">Gardener</div>
+      <div class="swatch sw-gold">Home Maker</div>
+      <div class="swatch sw-foam">Song Singer</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     TRIBUTE CARDS
+══════════════════════════════════ -->
+<section class="section tributes-section">
+  <div class="inner-wide">
+    <div class="reveal" style="text-align:center; margin-bottom:3rem;">
+      <span class="eyebrow">Words from the Heart</span>
+      <h2 class="section-h">They Love You, <em>Arch</em></h2>
+      <hr class="rule">
+    </div>
+    <div class="cards">
+
+      <div class="card reveal">
+        <div class="card-who">Trevor</div>
+        <div class="card-role">Son</div>
+        <ul class="card-list">
+          <li>You kept your promises — to your wife, your children, your God, your church, and your brothers. You taught me how to be a man.</li>
+          <li>An amazing artist — paint, interior design — my world is so much more beautiful because of you.</li>
+          <li>An amazing example of strength, faithfulness, wisdom, fun, and love.</li>
+        </ul>
+        <div class="card-memory">
+          <div class="memory-label">Favorite Memory</div>
+          <p>Going to Scotland together. Taking pictures on my wedding day. Watching you play with my children so freely. Helping make our home beautiful — inside and out. How do you choose just one from a wonderful lifetime?</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-who">Leah</div>
+        <div class="card-role">Daughter-in-Law</div>
+        <ul class="card-list">
+          <li>A great listener and confidant — I always feel truly heard.</li>
+          <li>Always so willing to beautify anything — paint, flowers, and more.</li>
+          <li>He checks in on me and genuinely wants to know how I am.</li>
+          <li>Our kitchen counter conversations are some of my absolute favorites.</li>
+        </ul>
+        <div class="card-memory">
+          <div class="memory-label">Favorite Memory</div>
+          <p>All the times we sat on the couch and talked after the kids went to bed. It was never a burden to have you with us. Never something to endure — always something to cherish.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-who">Cade</div>
+        <div class="card-role">Grandson · Age 13</div>
+        <ul class="card-list">
+          <li>He taught me how to weed and mulch — real man skills.</li>
+          <li>Now that I'm older, we make more inappropriate jokes together.</li>
+          <li>He's so playful. I love how we roast each other.</li>
+        </ul>
+        <div class="card-memory">
+          <div class="memory-label">Favorite Memory</div>
+          <p>The "Christmas presents" I get him every year — especially the book "I" gave him last year. 😂</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-who">Tessa</div>
+        <div class="card-role">Granddaughter · Age 10</div>
+        <ul class="card-list">
+          <li>We play "piggies" — he calls us piggies for eating his food, but HE is the real piggy! 🐷</li>
+          <li>He taught me to paint and does artistic things with me.</li>
+          <li>He taught me how to tend the yard.</li>
+        </ul>
+        <div class="card-memory">
+          <div class="memory-label">Favorite Memory</div>
+          <p>Our very first paint lesson at grandparent camp. I will never forget that day.</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-who">Susanna</div>
+        <div class="card-role">Granddaughter · Age 6</div>
+        <ul class="card-list">
+          <li>He sings funny songs to us!</li>
+          <li>He gives us raspberries on our cheeks.</li>
+          <li>He taught me how to plant flowers.</li>
+        </ul>
+        <div class="card-memory">
+          <div class="memory-label">Favorite Memory</div>
+          <p>Taking me to the mall to ride the animals. Every time we went around he would smack us in the tummy and then tickle us! The best!</p>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-who">Asa</div>
+        <div class="card-role">Grandson · Age 4</div>
+        <ul class="card-list">
+          <li>He took me to the mall to ride the animals!</li>
+          <li>When we call each other piggies and eat each other's food. 🐷</li>
+          <li>I love it when he tickles me!</li>
+        </ul>
+        <div class="card-memory">
+          <div class="memory-label">Favorite Memory</div>
+          <p>Riding the animals at the mall with Grandpa — the best adventure ever!</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     PAINTINGS
+══════════════════════════════════ -->
+<section class="section paintings-section">
+  <div class="inner-wide">
+    <div class="reveal" style="text-align:center; margin-bottom:3rem;">
+      <span class="eyebrow">The Studio</span>
+      <h2 class="section-h">Arch's <em>Paintings</em></h2>
+      <hr class="rule">
+      <p class="section-intro">
+        An artist who made every room more beautiful. These are a few of his works.
+      </p>
+    </div>
+    <div class="paintings-grid reveal">
+
+      <div class="painting" onclick="openLB('paintings', 0)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_8013.jpg" alt="Seascape" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Seascape · Johnston 2014</div>
+      </div>
+
+      <div class="painting" onclick="openLB('paintings', 1)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_6400.jpg" alt="Ocean" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Hilton Head Waves</div>
+      </div>
+
+      <div class="painting" onclick="openLB('paintings', 2)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_3105.JPG" alt="Ocean from above" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Ocean & Clouds</div>
+      </div>
+
+      <div class="painting" onclick="openLB('paintings', 3)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_4006.jpg" alt="Stone Archway" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Stone Archway</div>
+      </div>
+
+      <div class="painting" onclick="openLB('paintings', 4)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_2738.JPG" alt="Bluebonnet Field" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Bluebonnet Field</div>
+      </div>
+
+      <div class="painting" onclick="openLB('paintings', 5)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_3875.jpg" alt="Still Life" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Blue & White Still Life</div>
+      </div>
+
+      <div class="painting" onclick="openLB('paintings', 6)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_6729.jpg" alt="Tropical Mural" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Tropical Mural</div>
+      </div>
+
+      <div class="painting" onclick="openLB('paintings', 7)">
+        <div class="frame"><div class="frame-inner">
+          <img src="IMG_4383.JPG" alt="Painting" loading="lazy" />
+        </div></div>
+        <div class="painting-title">Original Work</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     PHOTO GALLERY
+══════════════════════════════════ -->
+<section class="section gallery-section">
+  <div class="inner-wide">
+    <div class="reveal" style="text-align:center; margin-bottom:3rem;">
+      <span class="eyebrow">A Life Well-Loved</span>
+      <h2 class="section-h">Moments in <em>Time</em></h2>
+      <hr class="rule">
+    </div>
+    <div class="mosaic reveal">
+      <div class="photo" onclick="openLB('photos',0)"><div class="photo-frame"><img src="IMG_4008.jpeg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',1)"><div class="photo-frame"><img src="IMG_7782.jpeg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',2)"><div class="photo-frame"><img src="IMG_2727.jpeg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',3)"><div class="photo-frame"><img src="IMG_8753.PNG" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',4)"><div class="photo-frame"><img src="IMG_8748.PNG" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',5)"><div class="photo-frame"><img src="IMG_0239.JPG" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',6)"><div class="photo-frame"><img src="IMG_0883.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',7)"><div class="photo-frame"><img src="IMG_0919.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',8)"><div class="photo-frame"><img src="IMG_1116.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',9)"><div class="photo-frame"><img src="IMG_1139.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',10)"><div class="photo-frame"><img src="IMG_1549.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',11)"><div class="photo-frame"><img src="IMG_1642.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',12)"><div class="photo-frame"><img src="IMG_2313.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',13)"><div class="photo-frame"><img src="IMG_2578.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',14)"><div class="photo-frame"><img src="IMG_2677.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',15)"><div class="photo-frame"><img src="IMG_4651.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',16)"><div class="photo-frame"><img src="IMG_5695.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',17)"><div class="photo-frame"><img src="IMG_6440.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',18)"><div class="photo-frame"><img src="IMG_7861.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',19)"><div class="photo-frame"><img src="IMG_8356.jpeg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',20)"><div class="photo-frame"><img src="IMG_8835.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',21)"><div class="photo-frame"><img src="IMG_9380.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+      <div class="photo" onclick="openLB('photos',22)"><div class="photo-frame"><img src="IMG_9399.jpg" alt="" loading="lazy"/></div><div class="photo-overlay"><span>view</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     LIGHTBOX
+══════════════════════════════════ -->
+<div class="lb" id="lb">
+  <button class="lb-close" onclick="closeLB()">✕</button>
+  <button class="lb-nav" id="lb-prev" onclick="navLB(-1)">‹</button>
+  <div class="lb-frame"><img id="lb-img" src="" alt="" /></div>
+  <button class="lb-nav" id="lb-next" onclick="navLB(1)">›</button>
+</div>
+
+<!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+<footer>
+  <h2 class="footer-h">We love you, Arch.</h2>
+  <p class="footer-body">
+    Thank you for a lifetime of promises kept, beauty created,
+    gardens planted, laughter shared, and love poured out
+    without ever running dry. You are one of a kind —
+    and we are so lucky to call you ours.
+  </p>
+  <div class="footer-sig">Trevor · Leah · Cade · Tessa · Susanna · Asa</div>
+  <div class="footer-year">Father's Day · June 2026</div>
+</footer>
+
+<!-- ══════════════════════════════════
+     SCRIPTS
+══════════════════════════════════ -->
+<script>
+  /* ── Music Player ────────────────── */
+  const audio   = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const fill    = document.getElementById('trackFill');
+  const timeTxt = document.getElementById('trackTime');
+  const art     = document.getElementById('playerArt');
+  let isPlaying = false;
+
+  const fmt = s => {
+    const m = Math.floor(s/60);
+    return m + ':' + String(Math.floor(s%60)).padStart(2,'0');
+  };
+
+  function togglePlay() {
+    if (isPlaying) {
+      audio.pause(); playBtn.textContent = '▶'; art.classList.remove('spinning');
+    } else {
+      audio.play().catch(()=>{});
+      playBtn.textContent = '⏸'; art.classList.add('spinning');
+    }
+    isPlaying = !isPlaying;
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    fill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    timeTxt.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+  });
+  audio.addEventListener('ended', () => {
+    isPlaying = false; playBtn.textContent = '▶';
+    art.classList.remove('spinning'); fill.style.width = '0%';
+  });
+
+  function seekAudio(e) {
+    if (!audio.duration) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+  }
+
+  function collapsePlayer() {
+    document.getElementById('player').classList.add('mini');
+  }
+  function expandPlayer() {
+    document.getElementById('player').classList.remove('mini');
+  }
+
+  /* ── Lightbox ────────────────────── */
+  const photos = [
+    'IMG_4008.jpeg','IMG_7782.jpeg',
+    'IMG_2727.jpeg','IMG_8753.PNG',
+    'IMG_8748.PNG', 'IMG_0239.JPG',
+    'IMG_0883.jpg', 'IMG_0919.jpg',
+    'IMG_1116.jpg', 'IMG_1139.jpg',
+    'IMG_1549.jpg', 'IMG_1642.jpg',
+    'IMG_2313.jpg', 'IMG_2578.jpg',
+    'IMG_2677.jpg', 'IMG_4651.jpg',
+    'IMG_5695.jpg', 'IMG_6440.jpg',
+    'IMG_7861.jpg', 'IMG_8356.jpeg',
+    'IMG_8835.jpg', 'IMG_9380.jpg',
+    'IMG_9399.jpg',
+  ];
+  const paintings = [
+    "IMG_8013.jpg",
+    "IMG_6400.jpg",
+    "IMG_3105.JPG",
+    "IMG_4006.jpg",
+    "IMG_2738.JPG",
+    "IMG_3875.jpg",
+    "IMG_6729.jpg",
+    "IMG_4383.JPG",
+  ];
+
+  let lbSet = [], lbIdx = 0;
+  const lb = document.getElementById('lb');
+  const lbImg = document.getElementById('lb-img');
+
+  function openLB(set, i) {
+    lbSet = set === 'photos' ? photos : paintings;
+    lbIdx = i;
+    lbImg.src = lbSet[lbIdx];
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLB() {
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function navLB(d) {
+    lbIdx = (lbIdx + d + lbSet.length) % lbSet.length;
+    lbImg.src = lbSet[lbIdx];
+  }
+  lb.addEventListener('click', e => { if (e.target === lb) closeLB(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLB();
+    if (e.key === 'ArrowLeft') navLB(-1);
+    if (e.key === 'ArrowRight') navLB(1);
+  });
+
+  /* ── Scroll Reveal ───────────────── */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
